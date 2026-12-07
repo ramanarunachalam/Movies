@@ -185,13 +185,6 @@ iframe#FRAME_PLAYER {
     font-size: 1.5rem;
 }
 
-.POSTER_STYLE {
-    width: 32px !important;
-    height: 32px !important;
-    font-size: 2.0rem;
-    color: var(--indic-text-color) !important;
-}
-
 .IMAGE_STYLE {
     width: 64px !important;
     height: 48px !important;
@@ -218,6 +211,13 @@ iframe#FRAME_PLAYER {
 .REF_COLOR {
     color: var(--indic-text-color) !important;
     background-color: var(--indic-ol-bg) !important;
+}
+
+.POSTER_STYLE {
+    width: 32px !important;
+    height: 32px !important;
+    font-size: 2.0rem;
+    color: var(--indic-text-color) !important;
 }
 
 .POSTER {
@@ -254,15 +254,6 @@ ul.OL_LIST li.active a {
     color: var(--indic-link-color) !important;
 }
 
-#PLAYLIST_TABLE th, #PLAYLIST_TABLE td {
-    color: var(--indic-text-color) !important;
-}
-
-#PAGE_LYRICS {
-    margin-top: -100px;
-    padding-top: 100px;
-}
-
 table.langkbd {
     border: none;
 }
@@ -280,36 +271,3 @@ td.keycol:hover {
     background-color:var(--indic-kbd-hover-bg)
 }
 
-.PIANO {
-    display: flex;
-}
-
-.key {
-    height: calc(var(--width) * 4);
-    width: var(--width);
-}
-
-.white {
-    --width: 50px;
-    border: 1px solid #333;
-    color: black;
-    background-color: white;
-    box-shadow: rgba(0, 0, 0, 0.07) 0px 1px 1px, rgba(0, 0, 0, 0.07) 0px 2px 2px, rgba(0, 0, 0, 0.07) 0px 4px 4px, rgba(0, 0, 0, 0.07) 0px 8px 8px, rgba(0, 0, 0, 0.07) 0px 16px 16px;
-}
-
-.white.active {
-    background-color: #CCC;
-}
-
-.black {
-    --width: 30px;
-    margin-left: calc(var(--width) / -2);
-    margin-right: calc(var(--width) / -2);
-    z-index: 2;
-    color: white;
-    background-color: black;
-}
-
-.black.active {
-    background-color: #333;
-}
