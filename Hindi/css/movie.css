@@ -271,3 +271,199 @@ td.keycol:hover {
     background-color:var(--indic-kbd-hover-bg)
 }
 
+/* ==========================================================================
+   Badges, Modal Sync & Mobile Portrait Responsiveness (Movies)
+   ========================================================================== */
+
+#DIALOG_BOX .modal-content {
+    background-color: var(--indic-card-body-bg);
+}
+
+#DIALOG_BOX .table td {
+    color: var(--indic-td);
+    background-color: var(--indic-td-bg);
+}
+
+.clip-badge, .concert-badge {
+    font-size: 0.88rem;
+    font-weight: 600;
+    padding: 0.35em 0.65em;
+    border-radius: 5px;
+    vertical-align: middle;
+    display: inline-flex;
+    align-items: center;
+    min-width: 88px;
+    justify-content: center;
+}
+
+.clip-badge i {
+    font-size: 1.05rem;
+    line-height: 1;
+}
+
+.clip-badge a,
+.concert-badge a,
+.action-pill a {
+    color: inherit !important;
+    border-right: none !important;
+    padding-right: 0 !important;
+    margin-right: 0 !important;
+    display: inline-flex;
+    align-items: center;
+}
+
+.clip-badge a:last-child:hover {
+    text-decoration: underline !important;
+}
+
+.action-pill {
+    min-width: auto;
+}
+
+/* Playable Clip Badge (Solid Cool Tone) */
+[data-bs-theme=light] .clip-badge {
+    background-color: #d8e2dc;
+    color: #1b4332 !important;
+    border: 1px solid #95b8a4;
+}
+
+[data-bs-theme=dark] .clip-badge {
+    background-color: #24362d;
+    color: #95d5b2 !important;
+    border: 1px solid #406351;
+}
+
+/* Full Movie / Unindexed Badge (Dashed Warm Tone) */
+[data-bs-theme=light] .concert-badge {
+    background-color: #e6dcc8;
+    color: #4a2e00 !important;
+    border: 1px dashed #8c734b;
+}
+
+[data-bs-theme=dark] .concert-badge {
+    background-color: #3a3224;
+    color: #ffd98e !important;
+    border: 1px dashed #b59867;
+}
+
+#BACK_TO_TOP {
+    padding: 0 !important;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px !important;
+    height: 46px !important;
+    right: 20px !important;
+    bottom: 24px !important;
+}
+
+/* Desktop: keep left column sticky */
+@media (min-width: 992px) {
+    #LIST {
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+    }
+}
+
+/* Mobile Portrait (< 992px) */
+@media (max-width: 991.98px) {
+    html, body {
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    div#PLAYER {
+        height: 220px;
+    }
+
+    #MENU_DATA .navbar-nav:last-child {
+        justify-content: center !important;
+        row-gap: 0.35rem;
+        column-gap: 0.65rem;
+        padding: 0.25rem 0.5rem;
+    }
+
+    #MENU_DATA .NAV_STYLE {
+        font-size: 1.25rem;
+    }
+
+    #MENU_DATA .nav-link {
+        padding: 0.35rem 0.5rem;
+    }
+
+    #ALPHABET_LIST {
+        height: 60vh;
+        overflow-y: auto;
+        flex-shrink: 0;
+    }
+
+    #ALPHABET_DATA {
+        height: 60vh;
+        overflow-y: auto;
+    }
+
+    .CREW_STYLE {
+        width: 96px !important;
+        height: 72px !important;
+    }
+
+    ul.UL_LIST {
+        padding-left: 0;
+    }
+
+    ul.UL_LIST li {
+        display: grid;
+        grid-template-columns: 60px 1fr;
+        column-gap: 0.65rem;
+        align-items: start;
+        padding: 0.65rem 0;
+        border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+    }
+
+    ul.UL_LIST li > img.IMAGE_STYLE {
+        grid-column: 1;
+        width: 60px !important;
+        height: 45px !important;
+        margin-top: 2px;
+    }
+
+    ul.UL_LIST li > .song-details {
+        grid-column: 2;
+        display: block !important;
+        line-height: 1.75;
+    }
+
+    ul.UL_LIST li .clip-badge,
+    ul.UL_LIST li .concert-badge {
+        font-size: 0.82rem;
+        padding: 0.25em 0.55em;
+    }
+
+    ul.UL_LIST li .action-pill {
+        margin-left: 0 !important;
+    }
+
+    #DIALOG_BOX .modal-body {
+        padding: 0.65rem;
+    }
+
+    #PLAYLIST_TABLE td,
+    #PLAYLIST_TABLE th {
+        font-size: 0.82rem;
+        padding: 0.35rem 0.4rem;
+        white-space: nowrap;
+    }
+
+    #BACK_TO_TOP {
+        width: 38px !important;
+        height: 38px !important;
+        right: 12px !important;
+        bottom: calc(36px + env(safe-area-inset-bottom)) !important;
+    }
+
+    #BACK_TO_TOP i {
+        font-size: 1rem !important;
+    }
+}
+

@@ -248,7 +248,12 @@ function get_month_text(value) {
 }
 
 function load_menu_data(lang, nav_category) {
-    transliterator_lang_init(lang);
+    try {
+        transliterator_lang_init(lang);
+    } catch (e) {
+        setTimeout(() => load_menu_data(lang, nav_category), 150);
+        return;
+    }
 
     const item_list = CATEGORY_DICT['categories'];
     for (const obj of item_list) {
@@ -397,7 +402,7 @@ function show_playlist() {
     const title_template = plain_get_html_text('modal-playlist-title-template');
     const JUKEBOX_LIST = [ { 'N' : 'Popularity' }, { 'N' : 'Views' }, { 'N' : 'Person' }, { 'N' : 'Movie' } ];
     const template_html = Mustache.render(title_template, { 'jukebox' : JUKEBOX_LIST });
-    title = '<div class="row"><div class="col">' + title + '</div>' + template_html + ' </div>';
+    title = '<div class="d-flex align-items-center gap-2">' + template_html + '</div>';
     const header_list = [ header_dict ];
     const list_data = { 'playlist' : { 'header' : header_list, 'videos' : info_list } };
     render_modal_dialog(title, 'modal-playlist-template', list_data)
@@ -428,10 +433,12 @@ function render_nav_template(category, data) {
     // console.log(lang, category, letter_dict);
     const new_alphabet_list = [];
     for (let letter in letter_dict) {
-        const new_letter_dict = { LL: letter, LU: letter.toUpperCase(), T: category, I: icon };
+        const safeId = (letter === '?') ? 'other' : letter.replace(/[^a-zA-Z0-9_-]/g, '_');
+        const new_letter_dict = { LID: safeId, LL: letter, LU: letter.toUpperCase(), T: category, I: icon };
         const id_list = letter_dict[letter].split(',');
         const item_list = [];
         for (const h_id of id_list) {
+            if (!id_data || !id_data[h_id]) continue;
             let [h_text, f_text] = id_data[h_id];
             const n_text = get_phonetic_text(category, h_id);
             const item = { H: h_text, N: n_text };
@@ -502,6 +509,10 @@ function get_folder_value(category, info, prefix, v) {
     const id_data = window.ID_DATA[category];
     const h_name = prefix + 'D';
     const h_id = info[v];
+    if (h_id === undefined || h_id === 0 || id_data === undefined || id_data[h_id] === undefined) {
+        //console.log(`FOLDER: ${category} ${v}, ${info[v]} ${h_name}`);
+        return;
+    }
     const [ h_text, f_text ] = id_data[h_id];
     const n_text = get_phonetic_text(category, h_id);
     const f_name = prefix + 'N';
@@ -519,11 +530,7 @@ function get_match_count(f_category, f_value, context_list, c_len) {
 
 function translate_folder_id_to_data(category, id, data) {
     const lang = window.RENDER_LANGUAGE.toLowerCase();
-    const ff = FF[category];
-    const f_category = ff[0];
-    const f_type = ff[1];
-    const sd = ff[2];
-    const st = ff[3];
+    const [ f_category, f_type, sd, st ] = FF[category];
     const video_list = data[C_PLURAL];
     const folder_list = data['folders'];
     const folder_ids = data['languages'][lang];
@@ -533,7 +540,7 @@ function translate_folder_id_to_data(category, id, data) {
         const folder = folder_list[+f_id];
         const [ v_category, v_id, video_ids ] = folder;
         const video_id_list = video_ids.split(',');
-        const new_folder = { HT: f_category, HC: video_id_list.length };
+        const new_folder = { HT: f_category, HI: MENU_ICON_DICT[f_category], HC: video_id_list.length };
         new_folder[f_type] = v_id;
         get_folder_value(f_category, new_folder, 'H', f_type);
         const new_video_list = [];
@@ -541,8 +548,10 @@ function translate_folder_id_to_data(category, id, data) {
         for (const video_id of video_id_list) {
             const video = video_list[+video_id];
             for (let m = 0; m < OF.length; m++) {
+                if (sd[m] === undefined || video[sd[m]] === 0) continue;
                 const c = OF[m] + 'T';
                 video[c] = st[m];
+                video[OF[m] + 'I'] = MENU_ICON_DICT[st[m]];
                 get_folder_value(st[m], video, OF[m], sd[m]);
             }
             if (category === C_SINGLE) p_video_ids = video['S'];
@@ -551,7 +560,26 @@ function translate_folder_id_to_data(category, id, data) {
             const imageId = video['I'].split('&')[0];
             const path = IMAGE_MAP[video['J']] ?? 'maxdefault.jpg';
             video['Z'] = `${imageId}/${path}`;
+            video['VZ'] = Boolean(video['V']) && String(video['V']) !== '0';
+            if (!video['VZ']) video['D'] = '';
             new_video_list.push(video);
+        }
+        if (new_video_list.length > 0) {
+            const sharedParts = [];
+            for (const prefix of OF) {
+                const firstId = new_video_list[0][prefix + 'D'];
+                const firstName = new_video_list[0][prefix + 'N'];
+                const firstType = new_video_list[0][prefix + 'T'];
+                if (!firstId || !firstName) continue;
+                const allSame = new_video_list.every(v => v[prefix + 'D'] === firstId);
+                if (allSame) {
+                    sharedParts.push({ T: firstType, D: firstId, N: firstName, I: MENU_ICON_DICT[firstType] });
+                    for (const v of new_video_list) {
+                        v[prefix + 'D'] = '';
+                    }
+                }
+            }
+            new_folder['SHARED_META'] = sharedParts;
         }
         new_folder[C_PLURAL] = new_video_list;
         new_folder_list.push(new_folder)
@@ -569,10 +597,7 @@ function render_data_template(category, id, data, context_list) {
         return;
     }
 
-    const template_name = 'page-videos-template'
-    let ul_template = plain_get_html_text(template_name);
     const new_data = translate_folder_id_to_data(category, id, data);
-
     new_data['VideoName'] = get_map_text('info', 'Videos');
     new_data['ViewName'] = get_map_text('info', 'Views');
 
@@ -604,6 +629,8 @@ function render_data_template(category, id, data, context_list) {
         }
     }
 
+    const template_name = 'page-videos-template';
+    let ul_template = plain_get_html_text(template_name);
     const template_html = Mustache.render(ul_template, new_data);
     plain_set_html_text(id, template_html);
 }
@@ -783,6 +810,12 @@ function handle_search_word(search_word) {
         render_card_template('page-context-search-template', 'PAGE_INFO', row_data);
     }
     render_data_template('', '', item_data);
+    if (window.innerWidth < 992) {
+        const menuEl = document.getElementById('MENU');
+        if (menuEl) {
+            menuEl.style.display = (search_word.trim() === '') ? 'block' : 'none';
+        }
+    }
     window.scrollTo(0, 0);
     add_history('search', { 'category' : window.NAV_CATEGORY, 'search' : search_word });
 }
@@ -845,6 +878,10 @@ function get_youtube_video_info(id) {
 }
 
 function load_nav_data(category, element) {
+    const menuEl = document.getElementById('MENU');
+    if (menuEl && category !== 'about') {
+        menuEl.style.display = 'block';
+    }
     if (category !== 'about') window.NAV_CATEGORY = category;
     if (element !== undefined && category !== 'about') {
         window.ACTIVE_MENU = set_link_active_state(element, window.ACTIVE_MENU);
@@ -854,6 +891,11 @@ function load_nav_data(category, element) {
 }
 
 function load_content_data(category, name, element, new_context_list) {
+    if (window.innerWidth < 992 && (element !== undefined || new_context_list !== undefined)) {
+        document.getElementById('CONTENT')?.scrollIntoView({ behavior: 'smooth' });
+        const menuEl = document.getElementById('MENU');
+        if (menuEl) menuEl.style.display = 'none';
+    }
     if (element !== undefined) {
         window.ACTIVE_NAV = set_link_active_state(element, window.ACTIVE_NAV);
     }
@@ -865,11 +907,9 @@ function load_content_data(category, name, element, new_context_list) {
 }
 
 function load_init_data(data_set_list) {
+    if (!Array.isArray(data_set_list)) return;
     const lang = window.RENDER_LANGUAGE;
     const [ id_data, about_data, lang_data ] = data_set_list;
-    if (window.innerWidth < 992) {
-        show_modal_dialog(...VIEW_IN_LANDSCAPE_MSG)
-    }
     window.ID_DATA = id_data;
     window.ABOUT_DATA = about_data;
     window.LANG_DATA = lang_data;
