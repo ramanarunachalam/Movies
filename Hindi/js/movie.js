@@ -1,7 +1,9 @@
-const LANG_PARAMS = [ 'English', 'English' ];
+const LG_BREAKPOINT = 992;
+const LANG_PARAMS   = [ 'English', 'English' ];
+
 const DEFAULT_VIDEO_ID    = "-wiDqcU-JCA";
 const DEFAULT_YOUTUBE_URL = `https://www.youtube.com/embed/${DEFAULT_VIDEO_ID}?enablejsapi=1`;
-const HISTORY_TITLE = 'Hindi';
+const HISTORY_TITLE       = 'Hindi';
 
 const SEARCH_TOOLTIP = 'Prefix Search <br/> e.g. radu daya <br/> Phonetic Search <br/> e.g. goula <br/> Language Search <br/> e.g. கல்யாணி <br/> Context Search <br/> e.g. mdr : kalyani : dikshitar';
 const MIC_TOOLTIP = 'Only in Chrome';
@@ -810,7 +812,7 @@ function handle_search_word(search_word) {
         render_card_template('page-context-search-template', 'PAGE_INFO', row_data);
     }
     render_data_template('', '', item_data);
-    if (window.innerWidth < 992) {
+    if (window.innerWidth < LG_BREAKPOINT) {
         const menuEl = document.getElementById('MENU');
         if (menuEl) {
             menuEl.style.display = (search_word.trim() === '') ? 'block' : 'none';
@@ -879,8 +881,13 @@ function get_youtube_video_info(id) {
 
 function load_nav_data(category, element) {
     const menuEl = document.getElementById('MENU');
-    if (menuEl && category !== 'about') {
-        menuEl.style.display = 'block';
+    if (menuEl) {
+        if (category === 'about' && window.innerWidth < LG_BREAKPOINT) {
+            menuEl.style.display = 'none';
+            document.getElementById('CONTENT')?.scrollIntoView({ behavior: 'smooth' });
+        } else if (category !== 'about') {
+            menuEl.style.display = 'block';
+        }
     }
     if (category !== 'about') window.NAV_CATEGORY = category;
     if (element !== undefined && category !== 'about') {
@@ -891,7 +898,7 @@ function load_nav_data(category, element) {
 }
 
 function load_content_data(category, name, element, new_context_list) {
-    if (window.innerWidth < 992 && (element !== undefined || new_context_list !== undefined)) {
+    if (window.innerWidth < LG_BREAKPOINT && (element !== undefined || new_context_list !== undefined)) {
         document.getElementById('CONTENT')?.scrollIntoView({ behavior: 'smooth' });
         const menuEl = document.getElementById('MENU');
         if (menuEl) menuEl.style.display = 'none';
